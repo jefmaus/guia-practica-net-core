@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET Core 10 — Guía Práctica</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #818cf8;
+    --accent-dim: #6366f1;
+    --blue: #60a5fa;
+    --yellow: #fcd34d;
+    --pink: #f472b6;
+    --orange: #fb923c;
+    --green: #6ee7b7;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0e1a 0%, #130a2e 50%, #0a0e1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(129,140,248,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(129,140,248,0.12);
+    border: 1px solid rgba(129,140,248,0.35);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 36px; line-height: 1.25; }
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 560px;
+    margin: 0 auto 36px;
+  }
+  .hero-tags {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* NAV */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a {
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav a:hover { color: var(--accent); border-color: rgba(129,140,248,0.3); background: rgba(129,140,248,0.06); }
+
+  /* SECTIONS */
+  section { padding: 64px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 56px; }
+  .section-header {
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-icon {
+    width: 44px; height: 44px;
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.25);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .section-header p { color: var(--text-dim); font-size: 13px; margin-top: 2px; }
+
+  /* GLOSSARY GRID */
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .term-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .term-card:hover { border-color: rgba(129,140,248,0.4); transform: translateY(-2px); }
+  .term-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .term-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(129,140,248,0.09);
+    border: 1px solid rgba(129,140,248,0.22);
+    padding: 2px 10px;
+    border-radius: 5px;
+  }
+  .term-category {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .term-def {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .term-def code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: rgba(129,140,248,0.09);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .term-use {
+    font-size: 12px;
+    color: var(--yellow);
+    background: rgba(252,211,77,0.06);
+    border-left: 2px solid var(--yellow);
+    padding: 4px 10px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 12px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid #1e2d3d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .kw  { color: #c792ea; }
+  .kw2 { color: #89ddff; }
+  .an  { color: #80cbc4; }
+  .st  { color: #c3e88d; }
+  .cm  { color: #546e7a; font-style: italic; }
+  .cl  { color: #ffcb6b; }
+  .fn  { color: #82aaff; }
+  .nu  { color: #f78c6c; }
+
+  /* INFOGRAPHICS */
+  .infograph {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+  .infograph-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .infograph-title span { color: var(--accent); }
+
+  /* PIPELINE FLOW */
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .arch-layer {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 22px;
+    text-align: center;
+    min-width: 130px;
+  }
+  .arch-layer .layer-icon { font-size: 24px; margin-bottom: 6px; }
+  .arch-layer .layer-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .arch-layer .layer-ann { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); margin-top: 4px; }
+  .arch-layer .layer-desc { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .arch-arrow { font-size: 20px; color: var(--accent-dim); padding: 0 8px; flex-shrink: 0; }
+
+  /* TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .compare-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .compare-table td:first-child { font-weight: 500; color: var(--text); }
+  .check { color: var(--green); }
+  .cross { color: #f87171; }
+
+  /* ATTRIBUTES GRID */
+  .ann-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .ann-group {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .ann-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ann-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .ann-item code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--accent);
+    background: rgba(129,140,248,0.09);
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .ann-item span { color: var(--text-dim); }
+
+  /* FOLDER STRUCTURE */
+  .folder-tree {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 20px 24px;
+    border: 1px solid #1e2d3d;
+    overflow-x: auto;
+  }
+  .ft-row {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    white-space: pre;
+  }
+  .ft-tree { color: #374151; }
+  .folder-tree .dir  { color: var(--blue); }
+  .folder-tree .file { color: var(--text); }
+  .folder-tree .yml  { color: var(--yellow); }
+  .folder-tree .note { color: #546e7a; font-size: 11px; }
+
+  /* SECURITY FLOW */
+  .security-steps { display: flex; flex-direction: column; gap: 10px; }
+  .sec-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+  }
+  .sec-num {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .sec-content { flex: 1; }
+  .sec-content strong { font-size: 13px; color: var(--text); display: block; margin-bottom: 2px; }
+  .sec-content span  { font-size: 12px; color: var(--text-dim); }
+  .sec-connector { width: 2px; height: 10px; background: var(--border); margin-left: 11px; }
+
+  /* MIDDLEWARE PIPELINE */
+  .mw-steps { display: flex; flex-direction: column; gap: 0; }
+  .mw-step {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .mw-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 40px;
+    flex-shrink: 0;
+  }
+  .mw-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    flex-shrink: 0;
+    margin-top: 18px;
+  }
+  .mw-line {
+    flex: 1;
+    width: 2px;
+    background: var(--border);
+    margin: 0 auto;
+  }
+  .mw-content {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 4px 0;
+  }
+  .mw-content strong { font-size: 13px; color: var(--text); display: block; }
+  .mw-content span   { font-size: 12px; color: var(--text-dim); }
+  .mw-content code   {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(129,140,248,0.09);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* DEPENDENCIES */
+  .dep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .dep-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .dep-name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); margin-bottom: 4px; }
+  .dep-desc { font-size: 12px; color: var(--text-dim); }
+
+  /* LIFECYCLE */
+  .lifecycle { display: flex; flex-direction: column; gap: 0; }
+  .lc-step {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .lc-step:last-child { border-bottom: none; }
+  .lc-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    background: rgba(251,146,60,0.08);
+    border: 1px solid rgba(251,146,60,0.2);
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .lc-desc { font-size: 13px; color: var(--text-dim); }
+  .lc-desc strong { color: var(--text); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 640px) {
+    .arch-flow { flex-direction: column; }
+    .arch-arrow { transform: rotate(90deg); }
+    .glossary-grid { grid-template-columns: 1fr; }
+    .lc-step { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🔷 Guía Práctica</div>
+  <h1>.NET <span>Core 10</span><br>De cero a producción</h1>
+  <p>Glosario completo + infografías visuales para dominar .NET Core 10 sin morir en el intento.</p>
+  <div class="hero-tags">
+    <span class="tag">Minimal API</span>
+    <span class="tag">Middleware</span>
+    <span class="tag">EF Core</span>
+    <span class="tag">Auth / JWT</span>
+    <span class="tag">DI / IoC</span>
+    <span class="tag">Razor / MVC</span>
+    <span class="tag">SignalR</span>
+    <span class="tag">NuGet</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#glosario">📖 Glosario</a>
+  <a href="#arquitectura">🏗️ Arquitectura</a>
+  <a href="#pipeline">🔄 Pipeline</a>
+  <a href="#atributos">🏷️ Atributos</a>
+  <a href="#comparativa">⚖️ .NET vs .NET Core</a>
+  <a href="#security">🔒 Auth / JWT</a>
+  <a href="#estructura">📁 Estructura</a>
+  <a href="#paquetes">📦 Paquetes NuGet</a>
+</nav>
+
+<!-- ============================================================ -->
+<!-- SECCIÓN 1: GLOSARIO -->
+<!-- ============================================================ -->
+<section id="glosario">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon">📖</div>
+      <div>
+        <h2>Glosario de Términos Clave</h2>
+        <p>Los conceptos más usados con ejemplos reales en C# y .NET 10</p>
+      </div>
+    </div>
+
+    <div class="glossary-grid">
+
+      <!-- Program.cs / Minimal API -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Program.cs</span>
+          <span class="term-category">Config</span>
+        </div>
+        <div class="term-def">Punto de entrada de toda app .NET Core 10. Con el modelo de <code>Minimal API</code>, elimina el <code>Startup.cs</code> y centraliza toda la configuración en un solo archivo usando <code>WebApplication.CreateBuilder</code>.</div>
+        <div class="term-use">💡 Aquí configuras servicios, middleware y rutas de tu app.</div>
+        <pre><span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+builder.Services.<span class="fn">AddControllers</span>();
+builder.Services.<span class="fn">AddEndpointsApiExplorer</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+app.<span class="fn">UseHttpsRedirection</span>();
+app.<span class="fn">UseAuthorization</span>();
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</pre>
+      </div>
+
+      <!-- [ApiController] -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">[ApiController]</span>
+          <span class="term-category">Web</span>
+        </div>
+        <div class="term-def">Atributo que activa comportamientos automáticos en un controlador: validación de modelos automática, inferencia de fuente de binding (<code>[FromBody]</code>, <code>[FromRoute]</code>) y respuestas 400 automáticas.</div>
+        <div class="term-use">💡 Úsalo en todos tus controladores de API REST.</div>
+        <pre><span class="an">[ApiController]</span>
+<span class="an">[Route(<span class="st">"api/[controller]"</span>)]</span>
+<span class="kw">public class</span> <span class="cl">UsersController</span> : <span class="cl">ControllerBase</span>
+{
+  <span class="an">[HttpGet]</span>
+  <span class="kw">public</span> IActionResult <span class="fn">GetAll</span>()
+    => Ok(_service.<span class="fn">GetAll</span>());
+}</pre>
+      </div>
+
+      <!-- Minimal API -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Minimal API</span>
+          <span class="term-category">Web</span>
+        </div>
+        <div class="term-def">Forma ultraligera de definir endpoints directamente en <code>Program.cs</code> sin necesidad de controladores. Ideal para microservicios. Disponible desde .NET 6, mejorada en .NET 10.</div>
+        <div class="term-use">💡 Para APIs pequeñas o microservicios donde los controllers son overhead.</div>
+        <pre><span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+
+app.<span class="fn">MapGet</span>(<span class="st">"/users"</span>, (<span class="cl">UserService</span> svc)
+    => svc.<span class="fn">GetAll</span>());
+
+app.<span class="fn">MapPost</span>(<span class="st">"/users"</span>, (<span class="cl">UserDto</span> dto, <span class="cl">UserService</span> svc)
+    => svc.<span class="fn">Create</span>(dto));
+
+app.<span class="fn">Run</span>();</pre>
+      </div>
+
+      <!-- Middleware -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Middleware</span>
+          <span class="term-category">Pipeline</span>
+        </div>
+        <div class="term-def">Componentes que forman una cadena (pipeline) por donde pasa cada petición HTTP. Cada middleware decide si pasa al siguiente (<code>next()</code>) o cortocircuita la cadena. El orden importa.</div>
+        <div class="term-use">💡 Para logging, autenticación, manejo de errores, CORS, compresión, etc.</div>
+        <pre>app.<span class="fn">Use</span>(<span class="kw">async</span> (context, next) =>
+{
+  <span class="cm">// Antes de que llegue al endpoint</span>
+  Console.<span class="fn">WriteLine</span>(<span class="st">"Request: "</span> + context.Request.Path);
+  <span class="kw">await</span> <span class="fn">next</span>(context);
+  <span class="cm">// Después de que el endpoint respondió</span>
+  Console.<span class="fn">WriteLine</span>(<span class="st">"Response: "</span> + context.Response.StatusCode);
+});</pre>
+      </div>
+
+      <!-- Dependency Injection -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Dependency Injection</span>
+          <span class="term-category">Core</span>
+        </div>
+        <div class="term-def">.NET Core tiene un contenedor DI integrado. Registras tus servicios con 3 tiempos de vida: <code>Transient</code> (nueva instancia siempre), <code>Scoped</code> (una por request) y <code>Singleton</code> (una para toda la app).</div>
+        <div class="term-use">💡 El corazón de .NET Core. Todo se inyecta por constructor.</div>
+        <pre><span class="cm">// Registro en Program.cs</span>
+builder.Services.<span class="fn">AddTransient</span>&lt;<span class="cl">IEmailService</span>, <span class="cl">EmailService</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="cl">IUserService</span>, <span class="cl">UserService</span>&gt;();
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="cl">IConfig</span>, <span class="cl">AppConfig</span>&gt;();
+
+<span class="cm">// Inyección por constructor</span>
+<span class="kw">public class</span> <span class="cl">UserService</span>(<span class="cl">AppDbContext</span> db) { ... }</pre>
+      </div>
+
+      <!-- Entity Framework Core -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Entity Framework Core</span>
+          <span class="term-category">Datos</span>
+        </div>
+        <div class="term-def">ORM oficial de .NET. Mapea clases C# a tablas de base de datos. Soporta LINQ para consultas, migraciones automáticas y múltiples providers (SQL Server, PostgreSQL, SQLite, MySQL).</div>
+        <div class="term-use">💡 CRUD sin escribir SQL. Las migraciones crean y actualizan la DB automáticamente.</div>
+        <pre><span class="kw">public class</span> <span class="cl">AppDbContext</span>(<span class="cl">DbContextOptions</span> opts)
+    : <span class="cl">DbContext</span>(opts)
+{
+  <span class="kw">public</span> DbSet&lt;<span class="cl">User</span>&gt; Users { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="cm">// Consultas con LINQ</span>
+<span class="kw">var</span> admins = <span class="kw">await</span> db.Users
+  .<span class="fn">Where</span>(u => u.Role == <span class="st">"admin"</span>)
+  .<span class="fn">ToListAsync</span>();</pre>
+      </div>
+
+      <!-- DbContext -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">DbContext</span>
+          <span class="term-category">Datos</span>
+        </div>
+        <div class="term-def">Clase central de EF Core. Representa una sesión con la base de datos. Contiene los <code>DbSet&lt;T&gt;</code> que son las "tablas" accesibles desde C#. Se registra como Scoped en el contenedor DI.</div>
+        <div class="term-use">💡 Úsalo para todas las operaciones de base de datos con EF Core.</div>
+        <pre><span class="cm">// Registro en Program.cs</span>
+builder.Services.<span class="fn">AddDbContext</span>&lt;<span class="cl">AppDbContext</span>&gt;(opt =>
+  opt.<span class="fn">UseSqlServer</span>(builder.Configuration
+    .<span class="fn">GetConnectionString</span>(<span class="st">"Default"</span>)));
+
+<span class="cm">// Uso en un servicio</span>
+<span class="kw">var</span> user = <span class="kw">await</span> db.Users.<span class="fn">FindAsync</span>(id);
+db.Users.<span class="fn">Add</span>(newUser);
+<span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();</pre>
+      </div>
+
+      <!-- Migrations -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Migrations (EF Core)</span>
+          <span class="term-category">Datos</span>
+        </div>
+        <div class="term-def">Sistema de control de versiones para el esquema de la base de datos. Cada migración registra los cambios (agregar tabla, columna, relación) y puede aplicarse o revertirse.</div>
+        <div class="term-use">💡 Code-first: primero el modelo C#, luego EF genera la DB.</div>
+        <pre><span class="cm"># Crear una migración</span>
+dotnet ef migrations add AddUsersTable
+
+<span class="cm"># Aplicar a la base de datos</span>
+dotnet ef database update
+
+<span class="cm"># Revertir la última migración</span>
+dotnet ef migrations remove
+
+<span class="cm"># Ver migraciones aplicadas</span>
+dotnet ef migrations list</pre>
+      </div>
+
+      <!-- appsettings.json -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">appsettings.json</span>
+          <span class="term-category">Config</span>
+        </div>
+        <div class="term-def">Archivo central de configuración en .NET Core. Equivalente al <code>application.properties</code> de Spring. Soporta jerarquía de entornos: <code>appsettings.Development.json</code> sobrescribe valores en dev.</div>
+        <div class="term-use">💡 Connection strings, JWT secrets, URLs, configuración de logging, todo aquí.</div>
+        <pre>{
+  <span class="st">"ConnectionStrings"</span>: {
+    <span class="st">"Default"</span>: <span class="st">"Server=.;Database=MyDb;..."</span>
+  },
+  <span class="st">"Jwt"</span>: {
+    <span class="st">"Key"</span>: <span class="st">"mi-clave-super-secreta"</span>,
+    <span class="st">"Issuer"</span>: <span class="st">"mi-app"</span>,
+    <span class="st">"ExpireMinutes"</span>: <span class="nu">60</span>
+  }
+}</pre>
+      </div>
+
+      <!-- IActionResult / Results -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">IActionResult / Results</span>
+          <span class="term-category">Web</span>
+        </div>
+        <div class="term-def">Forma de controlar la respuesta HTTP con código de estado, headers y cuerpo. En controladores: <code>IActionResult</code>. En Minimal API: <code>Results</code> (estático y tipado).</div>
+        <div class="term-use">💡 Para devolver 200, 201, 400, 404, 500 con o sin cuerpo.</div>
+        <pre><span class="cm">// En Controller</span>
+<span class="kw">public</span> IActionResult <span class="fn">Get</span>(<span class="kw">int</span> id) {
+  <span class="kw">var</span> user = service.<span class="fn">Find</span>(id);
+  <span class="kw">return</span> user <span class="kw">is null</span> ? <span class="fn">NotFound</span>() : <span class="fn">Ok</span>(user);
+}
+
+<span class="cm">// En Minimal API</span>
+app.<span class="fn">MapGet</span>(<span class="st">"/users/{id}"</span>, (<span class="kw">int</span> id, <span class="cl">UserService</span> svc) =>
+  svc.<span class="fn">Find</span>(id) <span class="kw">is</span> {} u ? Results.<span class="fn">Ok</span>(u) : Results.<span class="fn">NotFound</span>());</pre>
+      </div>
+
+      <!-- DTO / Record -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">DTO / Record</span>
+          <span class="term-category">Patrón</span>
+        </div>
+        <div class="term-def">Data Transfer Object para transferir datos entre capas. En C# 10+ se prefieren <code>record</code> para DTOs: inmutables, con igualdad por valor y sintaxis compacta.</div>
+        <div class="term-use">💡 Separa lo que entra/sale de la API de lo que se persiste en la DB.</div>
+        <pre><span class="cm">// DTO con record (C# 10+)</span>
+<span class="kw">public record</span> <span class="cl">CreateUserDto</span>(
+  <span class="kw">string</span> Name,
+  <span class="kw">string</span> Email,
+  <span class="kw">string</span> Password
+);
+
+<span class="kw">public record</span> <span class="cl">UserResponseDto</span>(
+  <span class="kw">int</span> Id,
+  <span class="kw">string</span> Name,
+  <span class="kw">string</span> Email
+  <span class="cm">// Sin Password — nunca al cliente</span>
+);</pre>
+      </div>
+
+      <!-- Data Annotations -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Data Annotations</span>
+          <span class="term-category">Validación</span>
+        </div>
+        <div class="term-def">Atributos para validar modelos automáticamente. Con <code>[ApiController]</code>, si el modelo no es válido, .NET devuelve un 400 automático sin código extra.</div>
+        <div class="term-use">💡 Valida entradas sin escribir ifs manuales en cada endpoint.</div>
+        <pre><span class="kw">public class</span> <span class="cl">CreateUserDto</span>
+{
+  <span class="an">[Required]</span>
+  <span class="an">[StringLength(<span class="nu">100</span>, MinimumLength = <span class="nu">2</span>)]</span>
+  <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+  <span class="an">[Required]</span>
+  <span class="an">[EmailAddress]</span>
+  <span class="kw">public string</span> Email { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+  <span class="an">[MinLength(<span class="nu">8</span>)]</span>
+  <span class="kw">public string</span> Password { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+      </div>
+
+      <!-- CORS -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">CORS</span>
+          <span class="term-category">Seguridad</span>
+        </div>
+        <div class="term-def">Cross-Origin Resource Sharing. Permite que frontends en otros dominios llamen a tu API. Se configura como política en el pipeline de middleware.</div>
+        <div class="term-use">💡 Necesario si tu frontend (React, Angular) está en otro puerto/dominio.</div>
+        <pre>builder.Services.<span class="fn">AddCors</span>(opt =>
+  opt.<span class="fn">AddPolicy</span>(<span class="st">"MiPolicy"</span>, pol =>
+    pol.<span class="fn">WithOrigins</span>(<span class="st">"https://mifrontend.com"</span>)
+       .<span class="fn">AllowAnyMethod</span>()
+       .<span class="fn">AllowAnyHeader</span>()));
+
+<span class="cm">// En el pipeline</span>
+app.<span class="fn">UseCors</span>(<span class="st">"MiPolicy"</span>);</pre>
+      </div>
+
+      <!-- Swagger / OpenAPI -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Swagger / OpenAPI</span>
+          <span class="term-category">Docs</span>
+        </div>
+        <div class="term-def">En .NET 10, OpenAPI está integrado nativamente. Genera documentación interactiva de tu API automáticamente con <code>MapOpenApi()</code>, sin dependencias externas de Swashbuckle.</div>
+        <div class="term-use">💡 Documentación y prueba de endpoints lista en /openapi/v1.json.</div>
+        <pre><span class="cm">// En Program.cs (.NET 10 nativo)</span>
+builder.Services.<span class="fn">AddOpenApi</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+
+<span class="kw">if</span> (app.Environment.<span class="fn">IsDevelopment</span>())
+{
+  app.<span class="fn">MapOpenApi</span>();
+  <span class="cm">// GET /openapi/v1.json</span>
+}</pre>
+      </div>
+
+      <!-- IOptions / Configuration -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">IOptions&lt;T&gt;</span>
+          <span class="term-category">Config</span>
+        </div>
+        <div class="term-def">Patrón para leer secciones de <code>appsettings.json</code> de forma tipada. Creas una clase C# que mapea la sección y la inyectas donde la necesitas.</div>
+        <div class="term-use">💡 Configura tu app con clases tipadas, sin strings mágicos.</div>
+        <pre><span class="cm">// Clase de configuración</span>
+<span class="kw">public class</span> <span class="cl">JwtSettings</span> {
+  <span class="kw">public string</span> Key { <span class="kw">get</span>; <span class="kw">set</span>; }
+  <span class="kw">public int</span> ExpireMinutes { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="cm">// Registro</span>
+builder.Services.<span class="fn">Configure</span>&lt;<span class="cl">JwtSettings</span>&gt;(
+  builder.Configuration.<span class="fn">GetSection</span>(<span class="st">"Jwt"</span>));
+
+<span class="cm">// Inyección</span>
+<span class="kw">public</span> <span class="fn">AuthService</span>(<span class="cl">IOptions</span>&lt;<span class="cl">JwtSettings</span>&gt; opts) { ... }</pre>
+      </div>
+
+      <!-- SignalR -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">SignalR</span>
+          <span class="term-category">Real-time</span>
+        </div>
+        <div class="term-def">Librería para comunicación en tiempo real usando WebSockets (con fallback a long polling). Permite que el servidor envíe mensajes al cliente sin que éste los pida.</div>
+        <div class="term-use">💡 Chats, notificaciones live, dashboards en tiempo real, juegos online.</div>
+        <pre>builder.Services.<span class="fn">AddSignalR</span>();
+
+<span class="kw">public class</span> <span class="cl">ChatHub</span> : <span class="cl">Hub</span>
+{
+  <span class="kw">public async</span> Task <span class="fn">SendMessage</span>(<span class="kw">string</span> msg)
+    => <span class="kw">await</span> Clients.All.<span class="fn">SendAsync</span>(<span class="st">"Receive"</span>, msg);
+}
+
+app.<span class="fn">MapHub</span>&lt;<span class="cl">ChatHub</span>&gt;(<span class="st">"/hubs/chat"</span>);</pre>
+      </div>
+
+      <!-- Global Exception Handling -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Problem Details</span>
+          <span class="term-category">Errores</span>
+        </div>
+        <div class="term-def">Estándar RFC 7807 para respuestas de error HTTP. En .NET 10 se configura fácilmente con <code>AddProblemDetails()</code> para respuestas de error consistentes y estandarizadas.</div>
+        <div class="term-use">💡 Errores bien formateados, legibles y compatibles con cualquier cliente.</div>
+        <pre>builder.Services.<span class="fn">AddProblemDetails</span>();
+builder.Services.<span class="fn">AddExceptionHandler</span>&lt;<span class="cl">GlobalExceptionHandler</span>&gt;();
+
+<span class="cm">// Respuesta automática:</span>
+<span class="cm">// { "type": "...", "title": "Not Found",</span>
+<span class="cm">//   "status": 404, "detail": "..." }</span></pre>
+      </div>
+
+      <!-- Hosted Services / Background -->
+      <div class="term-card">
+        <div class="term-header">
+          <span class="term-name">Background Services</span>
+          <span class="term-category">Tareas</span>
+        </div>
+        <div class="term-def">Servicios que corren en segundo plano durante toda la vida de la app. Se implementan con <code>BackgroundService</code> o <code>IHostedService</code>. Ideal para colas, jobs programados, polling.</div>
+        <div class="term-use">💡 Procesar colas, enviar emails, jobs nocturnos, sincronizaciones.</div>
+        <pre><span class="kw">public class</span> <span class="cl">EmailWorker</span> : <span class="cl">BackgroundService</span>
+{
+  <span class="kw">protected override async</span> Task <span class="fn">ExecuteAsync</span>(
+    <span class="cl">CancellationToken</span> ct)
+  {
+    <span class="kw">while</span> (!ct.IsCancellationRequested) {
+      <span class="kw">await</span> <span class="fn">ProcessEmailQueueAsync</span>();
+      <span class="kw">await</span> Task.<span class="fn">Delay</span>(<span class="nu">5000</span>, ct);
+    }
+  }
+}</pre>
+      </div>
+
+    </div><!-- /glossary-grid -->
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- INFOGRAFÍA 1: ARQUITECTURA -->
+<!-- ============================================================ -->
+<section id="arquitectura">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon">🏗️</div>
+      <div>
+        <h2>Infografías Visuales</h2>
+        <p>Los conceptos más importantes de .NET Core 10 en formato visual</p>
+      </div>
+    </div>
+
+    <div class="infograph">
+      <div class="infograph-title">🏗️ Arquitectura típica de una app <span>.NET Core 10</span></div>
+      <div class="arch-flow">
+        <div class="arch-layer">
+          <div class="layer-icon">🌐</div>
+          <div class="layer-name">Cliente</div>
+          <div class="layer-ann">HTTP Request</div>
+          <div class="layer-desc">Browser / App / Postman</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-layer" style="border-color:rgba(129,140,248,0.4)">
+          <div class="layer-icon">🔗</div>
+          <div class="layer-name">Middleware</div>
+          <div class="layer-ann">Pipeline</div>
+          <div class="layer-desc">Auth, CORS, Logging</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-layer" style="border-color:rgba(96,165,250,0.4)">
+          <div class="layer-icon">🎮</div>
+          <div class="layer-name">Controller</div>
+          <div class="layer-ann">[ApiController]</div>
+          <div class="layer-desc">Recibe y delega</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-layer" style="border-color:rgba(244,114,182,0.4)">
+          <div class="layer-icon">⚙️</div>
+          <div class="layer-name">Service</div>
+          <div class="layer-ann">IUserService</div>
+          <div class="layer-desc">Lógica de negocio</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-layer" style="border-color:rgba(251,146,60,0.4)">
+          <div class="layer-icon">🗄️</div>
+          <div class="layer-name">DbContext</div>
+          <div class="layer-ann">EF Core</div>
+          <div class="layer-desc">Acceso a datos</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-layer" style="border-color:rgba(252,211,77,0.4)">
+          <div class="layer-icon">💾</div>
+          <div class="layer-name">Base de Datos</div>
+          <div class="layer-ann">SQL Server / PG</div>
+          <div class="layer-desc">Persistencia</div>
+        </div>
+      </div>
+      <div style="margin-top:20px; background:var(--surface2); border-radius:8px; padding:14px; font-size:12px; color:var(--text-dim); line-height:1.8">
+        <strong style="color:var(--text)">Regla de oro:</strong> cada capa <strong style="color:var(--accent)">solo conoce a la capa adyacente</strong>. Los Controllers reciben HTTP y delegan. Los Services tienen la lógica. El DbContext accede a los datos.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE DE MIDDLEWARE -->
+<section id="pipeline" style="padding-top:0; border:none; scroll-margin-top:56px">
+  <div class="container">
+    <div class="infograph">
+      <div class="infograph-title">🔄 Pipeline de <span>Middleware</span> — orden que importa</div>
+      <div class="mw-steps">
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseExceptionHandler / UseDeveloperExceptionPage</strong>
+            <span>Siempre primero — captura cualquier excepción no controlada en todo el pipeline.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseHttpsRedirection</strong>
+            <span>Redirige peticiones HTTP a HTTPS automáticamente. Requerido en producción.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseStaticFiles</strong>
+            <span>Sirve archivos estáticos (CSS, JS, imágenes) desde <code>wwwroot/</code> sin pasar por controladores.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseRouting</strong>
+            <span>Analiza la URL y decide qué endpoint la maneja. Debe ir antes de <code>UseAuthorization</code>.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseCors</strong>
+            <span>Aplica políticas de Cross-Origin. Debe ir después de <code>UseRouting</code> y antes de <code>UseAuthorization</code>.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseAuthentication</strong>
+            <span>Verifica quién eres — lee el token JWT, cookie o API key y establece el <code>HttpContext.User</code>.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div><div class="mw-line"></div></div>
+          <div class="mw-content">
+            <strong>UseAuthorization</strong>
+            <span>Verifica qué puedes hacer — evalúa policies y roles. Siempre después de <code>UseAuthentication</code>.</span>
+          </div>
+        </div>
+        <div class="mw-step">
+          <div class="mw-left"><div class="mw-dot"></div></div>
+          <div class="mw-content">
+            <strong>MapControllers / MapGet / MapHub</strong>
+            <span>Último en el pipeline — ejecuta el endpoint que corresponde a la ruta.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATRIBUTOS AGRUPADOS -->
+<section id="atributos" style="padding-top:0; border:none; scroll-margin-top:56px">
+  <div class="container">
+    <div class="infograph">
+      <div class="infograph-title">🏷️ Atributos agrupados por <span>categoría</span></div>
+      <div class="ann-grid">
+        <div class="ann-group">
+          <div class="ann-group-title" style="color:var(--accent)">🌐 Web / HTTP</div>
+          <div class="ann-item"><code>[HttpGet]</code><span>Maneja GET</span></div>
+          <div class="ann-item"><code>[HttpPost]</code><span>Maneja POST</span></div>
+          <div class="ann-item"><code>[HttpPut]</code><span>Maneja PUT</span></div>
+          <div class="ann-item"><code>[HttpDelete]</code><span>Maneja DELETE</span></div>
+          <div class="ann-item"><code>[HttpPatch]</code><span>Maneja PATCH</span></div>
+          <div class="ann-item"><code>[Route]</code><span>Define la ruta del endpoint</span></div>
+          <div class="ann-item"><code>[FromRoute]</code><span>Param de la URL /id</span></div>
+          <div class="ann-item"><code>[FromQuery]</code><span>Query string ?key=val</span></div>
+          <div class="ann-item"><code>[FromBody]</code><span>Cuerpo JSON → objeto</span></div>
+          <div class="ann-item"><code>[FromHeader]</code><span>Valor de un header HTTP</span></div>
+        </div>
+        <div class="ann-group">
+          <div class="ann-group-title" style="color:var(--blue)">🧩 Controladores</div>
+          <div class="ann-item"><code>[ApiController]</code><span>Activa comportamientos REST</span></div>
+          <div class="ann-item"><code>[Controller]</code><span>Controlador MVC con vistas</span></div>
+          <div class="ann-item"><code>[NonAction]</code><span>Método no es un endpoint</span></div>
+          <div class="ann-item"><code>[ActionName]</code><span>Alias del método</span></div>
+          <div class="ann-item"><code>[Produces]</code><span>Tipo de respuesta: JSON/XML</span></div>
+          <div class="ann-item"><code>[Consumes]</code><span>Tipo de entrada aceptado</span></div>
+          <div class="ann-item"><code>[ProducesResponseType]</code><span>Documenta status codes</span></div>
+        </div>
+        <div class="ann-group">
+          <div class="ann-group-title" style="color:var(--orange)">🗄️ EF Core / Datos</div>
+          <div class="ann-item"><code>[Key]</code><span>Clave primaria de la entidad</span></div>
+          <div class="ann-item"><code>[Table]</code><span>Nombre de la tabla en DB</span></div>
+          <div class="ann-item"><code>[Column]</code><span>Nombre/tipo de columna</span></div>
+          <div class="ann-item"><code>[Required]</code><span>NOT NULL en la DB</span></div>
+          <div class="ann-item"><code>[MaxLength]</code><span>Longitud máxima en DB</span></div>
+          <div class="ann-item"><code>[NotMapped]</code><span>Propiedad ignorada por EF</span></div>
+          <div class="ann-item"><code>[ForeignKey]</code><span>Define clave foránea</span></div>
+          <div class="ann-item"><code>[Index]</code><span>Crea índice en la tabla</span></div>
+        </div>
+        <div class="ann-group">
+          <div class="ann-group-title" style="color:var(--pink)">🔒 Auth / Seguridad</div>
+          <div class="ann-item"><code>[Authorize]</code><span>Requiere autenticación</span></div>
+          <div class="ann-item"><code>[AllowAnonymous]</code><span>Permite acceso sin auth</span></div>
+          <div class="ann-item"><code>[Authorize(Roles)]</code><span>Restringe por rol</span></div>
+          <div class="ann-item"><code>[Authorize(Policy)]</code><span>Restringe por policy</span></div>
+          <div class="ann-item"><code>[EnableCors]</code><span>Aplica política CORS</span></div>
+          <div class="ann-item"><code>[ValidateAntiForgery]</code><span>Protección CSRF</span></div>
+        </div>
+        <div class="ann-group">
+          <div class="ann-group-title" style="color:var(--green)">✅ Validación</div>
+          <div class="ann-item"><code>[Required]</code><span>Campo obligatorio</span></div>
+          <div class="ann-item"><code>[StringLength]</code><span>Min/max caracteres</span></div>
+          <div class="ann-item"><code>[Range]</code><span>Valor numérico min/max</span></div>
+          <div class="ann-item"><code>[EmailAddress]</code><span>Formato email válido</span></div>
+          <div class="ann-item"><code>[Url]</code><span>Formato URL válido</span></div>
+          <div class="ann-item"><code>[RegularExpression]</code><span>Valida con regex</span></div>
+          <div class="ann-item"><code>[Compare]</code><span>Compara dos propiedades</span></div>
+        </div>
+        <div class="ann-group">
+          <div class="ann-group-title" style="color:var(--yellow)">⚙️ Configuración</div>
+          <div class="ann-item"><code>[JsonIgnore]</code><span>Excluye de serialización JSON</span></div>
+          <div class="ann-item"><code>[JsonPropertyName]</code><span>Alias en JSON</span></div>
+          <div class="ann-item"><code>[BindNever]</code><span>Ignora en model binding</span></div>
+          <div class="ann-item"><code>[DataType]</code><span>Hint del tipo de dato</span></div>
+          <div class="ann-item"><code>[DisplayName]</code><span>Nombre en UI / errores</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARATIVA .NET vs .NET CORE -->
+<section id="comparativa" style="padding-top:0; border:none; scroll-margin-top:56px">
+  <div class="container">
+    <div class="infograph">
+      <div class="infograph-title">⚖️ <span>.NET Framework</span> vs <span>.NET Core / .NET 10</span></div>
+      <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th>.NET Framework</th>
+              <th>.NET Core / .NET 10</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Multiplataforma</td><td><span class="cross">✗</span> Solo Windows</td><td><span class="check">✓</span> Win, Linux, macOS</td></tr>
+            <tr><td>Open Source</td><td><span class="cross">✗</span> Parcialmente</td><td><span class="check">✓</span> Totalmente en GitHub</td></tr>
+            <tr><td>Rendimiento</td><td>Moderado</td><td>Muy alto (top benchmarks)</td></tr>
+            <tr><td>Startup.cs</td><td>Requerido</td><td>Eliminado desde .NET 6+</td></tr>
+            <tr><td>Contenedores / Docker</td><td>Limitado</td><td><span class="check">✓</span> Optimizado (imágenes tiny)</td></tr>
+            <tr><td>Minimal API</td><td><span class="cross">✗</span> No existe</td><td><span class="check">✓</span> Desde .NET 6, mejorado en 10</td></tr>
+            <tr><td>Actualizaciones</td><td>Solo fixes críticos</td><td>LTS cada 2 años (10 es LTS)</td></tr>
+            <tr><td>gRPC / HTTP2</td><td>Limitado</td><td><span class="check">✓</span> Soporte nativo completo</td></tr>
+            <tr><td>Blazor / WASM</td><td><span class="cross">✗</span> No disponible</td><td><span class="check">✓</span> Blazor SSR + WASM</td></tr>
+            <tr><td>Ideal para</td><td>Apps legacy Windows</td><td>APIs, microservicios, cloud</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px; font-size:12px; color:var(--text-dim)">
+        💡 <strong style="color:var(--text)">.NET 10 es LTS</strong> (Long Term Support, soporte hasta 2027). Microsoft recomienda migrar todo a .NET unificado. .NET Framework solo recibe parches de seguridad.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEGURIDAD / JWT -->
+<section id="security" style="padding-top:0; border:none; scroll-margin-top:56px">
+  <div class="container">
+    <div class="infograph">
+      <div class="infograph-title">🔒 Flujo de autenticación <span>JWT en .NET Core 10</span></div>
+      <div class="security-steps">
+        <div class="sec-step">
+          <div class="sec-num">1</div>
+          <div class="sec-content">
+            <strong>Cliente envía credenciales</strong>
+            <span>POST /api/auth/login con { email, password } en el body como JSON</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">2</div>
+          <div class="sec-content">
+            <strong>AuthController recibe y delega</strong>
+            <span>El controlador llama al AuthService. No tiene lógica de negocio propia.</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">3</div>
+          <div class="sec-content">
+            <strong>AuthService valida credenciales</strong>
+            <span>Busca el usuario en la DB por email, compara el password con BCrypt. Si falla → 401.</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">4</div>
+          <div class="sec-content">
+            <strong>Genera JWT con claims</strong>
+            <span>Crea el token con claims (sub, email, role, exp) firmado con la clave secreta HMAC-SHA256.</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">5</div>
+          <div class="sec-content">
+            <strong>Cliente almacena el token</strong>
+            <span>El frontend guarda el JWT (memoria o cookie httpOnly) y lo envía en: Authorization: Bearer {token}</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">6</div>
+          <div class="sec-content">
+            <strong>UseAuthentication valida el token</strong>
+            <span>En cada petición, el middleware JwtBearer verifica firma, emisor, audiencia y expiración.</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">7</div>
+          <div class="sec-content">
+            <strong>UseAuthorization verifica permisos</strong>
+            <span>[Authorize(Roles = "Admin")] — evalúa claims del token contra las policies del endpoint.</span>
+          </div>
+        </div>
+        <div class="sec-connector"></div>
+        <div class="sec-step">
+          <div class="sec-num">8</div>
+          <div class="sec-content">
+            <strong>Controller recibe la petición autenticada</strong>
+            <span>HttpContext.User contiene los claims. El endpoint ejecuta y devuelve la respuesta.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESTRUCTURA DE CARPETAS -->
+<section id="estructura" style="padding-top:0; border:none; scroll-margin-top:56px">
+  <div class="container">
+    <div class="infograph">
+      <div class="infograph-title">📁 Estructura de carpetas <span>recomendada</span></div>
+      <div class="folder-tree">
+        <div class="ft-row"><span class="ft-tree">   </span><span class="dir">MiProyecto/</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> Controllers/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="file"> UsersController.cs</span><span class="note">    ← [ApiController] + [Route]</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> Services/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   ├──</span><span class="file"> IUserService.cs</span><span class="note">        ← interfaz del contrato</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="file"> UserService.cs</span><span class="note">         ← implementación</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> Data/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   ├──</span><span class="file"> AppDbContext.cs</span><span class="note">         ← : DbContext</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="dir"> Migrations/</span><span class="note">             ← generadas por EF Core</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> Models/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="file"> User.cs</span><span class="note">                 ← entidad de la DB</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> DTOs/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   ├──</span><span class="file"> CreateUserDto.cs</span><span class="note">        ← entrada de la API</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="file"> UserResponseDto.cs</span><span class="note">      ← salida de la API</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> Middleware/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="file"> GlobalExceptionHandler.cs</span><span class="note"> ← IExceptionHandler</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="dir"> Configuration/</span></div>
+        <div class="ft-row"><span class="ft-tree">│   └──</span><span class="file"> JwtSettings.cs</span><span class="note">          ← IOptions tipado</span></div>
+        <div class="ft-row"><span class="ft-tree">│</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="file"> Program.cs</span><span class="note">                  ← punto de entrada y DI</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="yml"> appsettings.json</span><span class="note">            ← configuración global</span></div>
+        <div class="ft-row"><span class="ft-tree">├──</span><span class="yml"> appsettings.Development.json</span><span class="note"> ← config local</span></div>
+        <div class="ft-row"><span class="ft-tree">└──</span><span class="file"> MiProyecto.csproj</span><span class="note">           ← dependencias NuGet</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAQUETES NUGET -->
+<section id="paquetes" style="padding-top:0; border-bottom:1px solid var(--border); scroll-margin-top:56px">
+  <div class="container">
+    <div class="infograph">
+      <div class="infograph-title">📦 Paquetes <span>NuGet</span> esenciales</div>
+      <div class="dep-grid">
+        <div class="dep-card">
+          <div class="dep-name">Microsoft.EntityFrameworkCore</div>
+          <div class="dep-desc">ORM oficial. Mapea clases C# a tablas, gestiona migraciones y genera SQL automáticamente.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">EFCore.SqlServer / Npgsql.EFCore</div>
+          <div class="dep-desc">Provider de base de datos para EF Core. Uno para SQL Server, otro para PostgreSQL.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">EFCore.Tools</div>
+          <div class="dep-desc">Herramientas de CLI para EF Core: <code>dotnet ef migrations add</code>, <code>dotnet ef database update</code>.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">Microsoft.AspNetCore.Authentication.JwtBearer</div>
+          <div class="dep-desc">Middleware para validar tokens JWT en cada petición HTTP automáticamente.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">System.IdentityModel.Tokens.Jwt</div>
+          <div class="dep-desc">Genera y valida tokens JWT. Necesario para crear el token en el AuthService.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">BCrypt.Net-Next</div>
+          <div class="dep-desc">Hasheo seguro de passwords. Nunca guardes passwords en texto plano en la DB.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">AutoMapper</div>
+          <div class="dep-desc">Mapeo automático entre Entity y DTO. Evita conversiones manuales objeto a objeto.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">FluentValidation.AspNetCore</div>
+          <div class="dep-desc">Validación potente con clases dedicadas. Alternativa más flexible a los Data Annotations.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">Serilog.AspNetCore</div>
+          <div class="dep-desc">Logging estructurado y configurable. Soporta múltiples sinks: consola, archivos, Seq, Elastic.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">Swashbuckle.AspNetCore</div>
+          <div class="dep-desc">Genera UI de Swagger interactiva. En .NET 10 se puede usar el OpenAPI nativo integrado.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">MediatR</div>
+          <div class="dep-desc">Implementa el patrón CQRS/Mediator. Desacopla Commands/Queries de sus handlers.</div>
+        </div>
+        <div class="dep-card">
+          <div class="dep-name">xUnit / Moq / FluentAssertions</div>
+          <div class="dep-desc">Stack de testing: xUnit para tests, Moq para mocks, FluentAssertions para asserts legibles.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>🔷 .NET Core 10 — Guía Práctica · Hecha para devs, por devs</div>
+  <div style="margin-top:8px; color:#374151">
+    Controller → Service → DbContext → Database
+  </div>
+</footer>
+
+</body>
+</html>
